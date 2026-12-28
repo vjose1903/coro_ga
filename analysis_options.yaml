@@ -17,6 +17,8 @@ analyzer:
     - "**/*.freezed.dart"
     - "**/generated/**"
     - "build/**"
+    - android/**
+    - ios/**
 
 linter:
   rules:
@@ -57,7 +59,6 @@ linter:
     # === SEGURIDAD DE TIPOS ===
     avoid_dynamic_calls: false
     avoid_init_to_null: true
-    avoid_null_checks_in_equality_operators: true
     
     # === LEGIBILIDAD ===
     unnecessary_brace_in_string_interps: true
@@ -70,7 +71,6 @@ linter:
     
     # === ASYNC ===
     unawaited_futures: true
-    unnecessary_await_in_return: true
     
     # === IMPORTACIONES ===
     directives_ordering: true
