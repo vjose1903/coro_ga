@@ -406,13 +406,11 @@ class _GanadorScreenState extends State<GanadorScreen> {
   }
 
   Future<void> revanchaFunction() async {
-    if (_isProcessingRematch) return;
-    if (mounted) {
-      setState(() {
-        _isProcessingRematch = true;
-      });
-    } else {
-      _isProcessingRematch = true;
+    if (!mounted || _isProcessingRematch) return;
+    setState(() => _isProcessingRematch = true);
+
+    void finishAttempt() {
+      if (mounted) setState(() => _isProcessingRematch = false);
     }
 
     final PartidaProvider partidaProvider = context.read<PartidaProvider>();
@@ -426,26 +424,39 @@ class _GanadorScreenState extends State<GanadorScreen> {
         context: context,
         message: AppLocalizations.of(context)!.rematchExecutionError,
       );
-      _goHomeFromWinner();
+      finishAttempt();
       return;
     }
 
     Future<void> restartAndGo() async {
-      await MyLoading.show();
-      final response = await partidaProvider.newPartida(partidaSnapshot, context);
-      if (response.hasError!) {
-        await MyLoading.close();
-        Toast.show(
-          type: ToastType.error,
-          context: context,
-          message: AppLocalizations.of(context)!.rematchExecutionError,
-        );
-        _goHomeFromWinner();
+      try {
+        await MyLoading.show();
+        if (!mounted) return;
+        final response = await partidaProvider.newPartida(partidaSnapshot, context);
+        if (!mounted) return;
+        if (response.hasError == true || response.data is! Partida) {
+          Toast.show(
+            type: ToastType.error,
+            context: context,
+            message: AppLocalizations.of(context)!.rematchExecutionError,
+          );
+          finishAttempt();
+          return;
+        }
+        partidaProvider.changePartidaEnTurno(response.data as Partida);
+      } catch (error) {
+        if (mounted) {
+          Toast.show(
+            type: ToastType.error,
+            context: context,
+            message: AppLocalizations.of(context)!.rematchExecutionError,
+          );
+          finishAttempt();
+        }
         return;
+      } finally {
+        await MyLoading.close();
       }
-      final Partida nuevaPartida = response.data as Partida;
-      partidaProvider.changePartidaEnTurno(nuevaPartida);
-      await MyLoading.close();
       if (!mounted) return;
       final navigator = Navigator.of(context);
       if (navigator.canPop()) {
@@ -461,44 +472,54 @@ class _GanadorScreenState extends State<GanadorScreen> {
         Toast.show(
           type: ToastType.error,
           context: context,
-          message: AppLocalizations.of(context)!.rematchExecutionError,
+          message: AppLocalizations.of(context)!.rematchAdUnavailable,
         );
-        _goHomeFromWinner();
+        finishAttempt();
         return;
       }
 
       bool rewardEarned = false;
-      bool adFailed = false;
+      Future<void> showRewardLost() async {
+        if (!mounted) return;
+        final l10n = AppLocalizations.of(context)!;
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(l10n.rematch),
+            content: Text(l10n.rewardNotCompletedRematch),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(l10n.accept),
+              ),
+            ],
+          ),
+        );
+        finishAttempt();
+      }
+
       googleAdsProvider.showRewardedAd(
         onCloseFunction: () {
-          if (!context.mounted) return;
+          if (!mounted) return;
           if (rewardEarned) {
             unawaited(restartAndGo());
             return;
           }
-          if (!adFailed) {
-            Toast.show(
-              type: ToastType.info,
-              context: context,
-              message: AppLocalizations.of(context)!.rewardNotCompletedRematch,
-            );
-          }
           googleAdsProvider.loadRewardedAd(RewardedAdLocation.revancha);
-          _goHomeFromWinner();
+          unawaited(showRewardLost());
         },
         onRewardEarned: () {
           rewardEarned = true;
         },
         onAdFailed: () {
-          if (!context.mounted) return;
-          adFailed = true;
+          if (!mounted) return;
           Toast.show(
             type: ToastType.error,
             context: context,
-            message: AppLocalizations.of(context)!.rematchExecutionError,
+            message: AppLocalizations.of(context)!.rematchAdUnavailable,
           );
           googleAdsProvider.loadRewardedAd(RewardedAdLocation.revancha);
-          _goHomeFromWinner();
+          finishAttempt();
         },
       );
     } else {

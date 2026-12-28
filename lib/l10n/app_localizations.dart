@@ -182,10 +182,16 @@ abstract class AppLocalizations {
   /// **'An error occurred while executing the rematch.'**
   String get rematchExecutionError;
 
+  /// No description provided for @rematchAdUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The ad is unavailable right now. Please try again.'**
+  String get rematchAdUnavailable;
+
   /// No description provided for @rewardNotCompletedRematch.
   ///
   /// In en, this message translates to:
-  /// **'The reward was not completed to trigger the rematch.'**
+  /// **'You lost the reward by closing the ad early. The game was not restarted. You can try again.'**
   String get rewardNotCompletedRematch;
 
   /// No description provided for @freeVersionLimitGames.

@@ -17,7 +17,8 @@
   "loadingDataError": "Error loading data.",
   "adErrorRematch": "There was an error and the rematch could not be completed.",
   "rematchExecutionError": "An error occurred while executing the rematch.",
-  "rewardNotCompletedRematch": "The reward was not completed to trigger the rematch.",
+  "rematchAdUnavailable": "The ad is unavailable right now. Please try again.",
+  "rewardNotCompletedRematch": "You lost the reward by closing the ad early. The game was not restarted. You can try again.",
   
   "freeVersionLimitGames": "Free version only allows {count} simultaneous games.",
   "@freeVersionLimitGames": {

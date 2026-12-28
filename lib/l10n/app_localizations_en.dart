@@ -54,8 +54,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'An error occurred while executing the rematch.';
 
   @override
+  String get rematchAdUnavailable =>
+      'The ad is unavailable right now. Please try again.';
+
+  @override
   String get rewardNotCompletedRematch =>
-      'The reward was not completed to trigger the rematch.';
+      'You lost the reward by closing the ad early. The game was not restarted. You can try again.';
 
   @override
   String freeVersionLimitGames(int count) {

@@ -55,8 +55,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ha ocurrido un error al ejecutar la revancha.';
 
   @override
+  String get rematchAdUnavailable =>
+      'El anuncio no está disponible ahora. Inténtalo de nuevo.';
+
+  @override
   String get rewardNotCompletedRematch =>
-      'No se completó la recompensa para hacer la revancha.';
+      'Perdiste la recompensa al cerrar el anuncio antes de tiempo. La partida no se reinició. Puedes intentarlo de nuevo.';
 
   @override
   String freeVersionLimitGames(int count) {

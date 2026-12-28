@@ -17,7 +17,8 @@
   "loadingDataError": "Error al cargar datos.",
   "adErrorRematch": "Hubo un error y no se pudo completar la revancha.",
   "rematchExecutionError": "Ha ocurrido un error al ejecutar la revancha.",
-  "rewardNotCompletedRematch": "No se completó la recompensa para hacer la revancha.",
+  "rematchAdUnavailable": "El anuncio no está disponible ahora. Inténtalo de nuevo.",
+  "rewardNotCompletedRematch": "Perdiste la recompensa al cerrar el anuncio antes de tiempo. La partida no se reinició. Puedes intentarlo de nuevo.",
   
   "freeVersionLimitGames": "La versión gratis solo permite {count} partidas simultáneas.",
   "@freeVersionLimitGames": {
