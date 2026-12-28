@@ -151,11 +151,12 @@ class _BannerSlotState extends State<_BannerSlot> with WidgetsBindingObserver {
       return;
     _loading = true;
     try {
-      final size =
-          await AdSize.getLargeAnchoredAdaptiveBannerAdSizeWithOrientation(
-            widget.orientation,
-            widget.width,
-          );
+      // Use the standard adaptive height to keep banners compact.
+      // ignore: deprecated_member_use
+      final size = await AdSize.getAnchoredAdaptiveBannerAdSize(
+        widget.orientation,
+        widget.width,
+      );
       if (!mounted) return;
       if (!_foreground || !MobileAdsService.instance.ready) {
         _loading = false;

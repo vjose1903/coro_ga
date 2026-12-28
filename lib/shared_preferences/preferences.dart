@@ -74,6 +74,12 @@ class Preferences {
     _prefs.setString('languageCode', value);
   }
 
+  // Zero keeps finished games indefinitely.
+  static int get historyRetentionDays => _prefs.getInt('historyRetentionDays') ?? 0;
+
+  static Future<bool> setHistoryRetentionDays(int days) =>
+      _prefs.setInt('historyRetentionDays', days);
+
   // ==============================================================
   // ==============================================================
 

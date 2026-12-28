@@ -36,11 +36,21 @@ class PartidaFinalizada {
       jugadoresFinales: jugadoresParsed,
       ganador: json['ganador'],
       motivo: json['motivo'],
-      finalizadaAt: finalizadaAtRaw != null ? DateTime.tryParse(finalizadaAtRaw.toString()) : null,
+      finalizadaAt: _parseDate(finalizadaAtRaw),
     );
   }
 
   static String tableName = 'PartidaFinalizada';
+
+  static DateTime? _parseDate(Object? value) {
+    if (value == null) return null;
+    final date = value.toString();
+    // SQLite's CURRENT_TIMESTAMP is UTC and has no timezone suffix.
+    final normalized = RegExp(r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$').hasMatch(date)
+        ? '${date.replaceFirst(' ', 'T')}Z'
+        : date;
+    return DateTime.tryParse(normalized);
+  }
 
   int? id;
   String? nombre;
@@ -82,6 +92,7 @@ class PartidaFinalizada {
         .map(
           (item) => Jugador(
             nombre: item['nombre']?.toString(),
+            puntuacion: 0,
             historialJugadas: [],
           ),
         )
@@ -150,5 +161,15 @@ class PartidaFinalizada {
     final response = await CrudHelper.getOne(tableName: PartidaFinalizada.tableName, id: id);
     if (response.hasError!) return null;
     return PartidaFinalizada.fromMap(response.data);
+  }
+
+  static Future<List<PartidaFinalizada>> getHistorial({int? limit}) async {
+    final db = await DatabaseHelper.database;
+    final rows = await db.query(
+      tableName,
+      orderBy: 'finalizadaAt DESC, id DESC',
+      limit: limit,
+    );
+    return rows.map(PartidaFinalizada.fromMap).toList();
   }
 }

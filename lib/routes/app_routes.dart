@@ -6,6 +6,7 @@ import '../screens/screens.dart';
 class AppRoutes {
   static final menuOptions = <MenuOption>[
     MenuOption(route: 'home', screen: const HomeScreen()),
+    MenuOption(route: 'historialPartidas', screen: const HistorialPartidasScreen()),
     MenuOption(route: 'partida', screen: const PartidaScreen()),
     MenuOption(route: 'formulario', screen: const FormularioScreen()),
     MenuOption(route: 'ganador', screen: const GanadorScreen()),

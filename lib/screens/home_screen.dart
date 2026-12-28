@@ -154,7 +154,17 @@ class _MainHomeState extends State<MainHome> with SingleTickerProviderStateMixin
             resizeToAvoidBottomInset: false,
             body: Layout(
               appBarTitle: l10n.myGames,
-              appBarTrailing: _AnimatedMenuButton(onTap: openMenuSlideUp),
+              appBarTrailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: l10n.gameHistory,
+                    onPressed: () => Navigator.pushNamed(context, 'historialPartidas'),
+                    icon: const Icon(Icons.history_rounded, color: Colors.white, size: 26),
+                  ),
+                  _AnimatedMenuButton(onTap: openMenuSlideUp),
+                ],
+              ),
               bodyContent: _Body(panelController: panelController, showBanner: _showBanner),
               panelController: panelController,
             ),
@@ -238,9 +248,9 @@ class _Body extends StatelessWidget {
         ),
         // Banner de anuncios
         if (showBanner) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           Padding(
-            padding: ResponsiveApp.only(bottom: 16),
+            padding: ResponsiveApp.only(bottom: 8),
             child: const GoogleBannerAd(
               key: ValueKey('home_banner'),
               location: AdLocation.home,

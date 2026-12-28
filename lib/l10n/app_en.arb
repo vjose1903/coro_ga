@@ -4,6 +4,27 @@
   "appTitle": "Coro Games",
   
   "myGames": "My Games",
+  "gameHistory": "Game history",
+  "historySettings": "History settings",
+  "historyRetentionDescription": "Choose how long finished games are kept.",
+  "historyRetentionWarning": "Saving will permanently delete records older than the selected period.",
+  "historyKeepForever": "Keep forever",
+  "historyRetentionDays": "{count} days",
+  "@historyRetentionDays": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "deleteHistoryTitle": "Delete from history",
+  "deleteHistoryDescription": "This result will be permanently removed from history.",
+  "startFromHistory": "Replay",
+  "historySwipeHint": "Swipe left to see the play again and delete options.",
+  "historyActionError": "Could not complete the history action.",
+  "finishedGames": "Finished games",
+  "noFinishedGames": "No finished games yet",
+  "noFinishedGamesDescription": "Your game results will appear here when you finish a game.",
+  "historyLoadError": "Could not load game history.",
+  "historyRetry": "Retry",
+  "gameWinner": "Winner",
+  "historyLimitDescription": "With PRO you can view your entire history.",
   "configuration": "Settings",
   
   "emptyGamesTitle": "Start your first game!",

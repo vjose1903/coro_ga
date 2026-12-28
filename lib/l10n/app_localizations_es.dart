@@ -16,6 +16,69 @@ class AppLocalizationsEs extends AppLocalizations {
   String get myGames => 'Mis Partidas';
 
   @override
+  String get gameHistory => 'Historial de partidas';
+
+  @override
+  String get historySettings => 'Ajustes del historial';
+
+  @override
+  String get historyRetentionDescription =>
+      'Elige cuánto tiempo se conservarán las partidas finalizadas.';
+
+  @override
+  String get historyRetentionWarning =>
+      'Al guardar, se eliminarán permanentemente los registros que superen el plazo elegido.';
+
+  @override
+  String get historyKeepForever => 'Conservar siempre';
+
+  @override
+  String historyRetentionDays(int count) {
+    return '$count días';
+  }
+
+  @override
+  String get deleteHistoryTitle => 'Eliminar del historial';
+
+  @override
+  String get deleteHistoryDescription =>
+      'Este resultado se eliminará permanentemente del historial.';
+
+  @override
+  String get startFromHistory => 'Repetir';
+
+  @override
+  String get historySwipeHint =>
+      'Desliza hacia la izquierda para ver las opciones de volver a jugar y borrar.';
+
+  @override
+  String get historyActionError =>
+      'No se pudo completar la acción del historial.';
+
+  @override
+  String get finishedGames => 'Partidas finalizadas';
+
+  @override
+  String get noFinishedGames => 'Aún no hay partidas finalizadas';
+
+  @override
+  String get noFinishedGamesDescription =>
+      'Cuando finalices una partida, su resultado aparecerá aquí.';
+
+  @override
+  String get historyLoadError => 'No se pudo cargar el historial.';
+
+  @override
+  String get historyRetry => 'Reintentar';
+
+  @override
+  String get gameWinner => 'Ganador';
+
+  @override
+  String get historyLimitDescription =>
+      'Con PRO puedes consultar todo tu historial.';
+
+  @override
   String get configuration => 'Configuración';
 
   @override

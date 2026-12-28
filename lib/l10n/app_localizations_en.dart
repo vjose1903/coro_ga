@@ -16,6 +16,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myGames => 'My Games';
 
   @override
+  String get gameHistory => 'Game history';
+
+  @override
+  String get historySettings => 'History settings';
+
+  @override
+  String get historyRetentionDescription =>
+      'Choose how long finished games are kept.';
+
+  @override
+  String get historyRetentionWarning =>
+      'Saving will permanently delete records older than the selected period.';
+
+  @override
+  String get historyKeepForever => 'Keep forever';
+
+  @override
+  String historyRetentionDays(int count) {
+    return '$count days';
+  }
+
+  @override
+  String get deleteHistoryTitle => 'Delete from history';
+
+  @override
+  String get deleteHistoryDescription =>
+      'This result will be permanently removed from history.';
+
+  @override
+  String get startFromHistory => 'Replay';
+
+  @override
+  String get historySwipeHint =>
+      'Swipe left to see the play again and delete options.';
+
+  @override
+  String get historyActionError => 'Could not complete the history action.';
+
+  @override
+  String get finishedGames => 'Finished games';
+
+  @override
+  String get noFinishedGames => 'No finished games yet';
+
+  @override
+  String get noFinishedGamesDescription =>
+      'Your game results will appear here when you finish a game.';
+
+  @override
+  String get historyLoadError => 'Could not load game history.';
+
+  @override
+  String get historyRetry => 'Retry';
+
+  @override
+  String get gameWinner => 'Winner';
+
+  @override
+  String get historyLimitDescription =>
+      'With PRO you can view your entire history.';
+
+  @override
   String get configuration => 'Settings';
 
   @override

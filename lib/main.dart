@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,12 +12,14 @@ import 'providers/providers.dart';
 import 'routes/app_routes.dart';
 import 'routes/route_observer.dart';
 import 'screens/screens.dart';
+import 'services/historial_partidas_service.dart';
 import 'shared_preferences/preferences.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Preferences.init();
+  await HistorialPartidasService.purgeExpiredSafely();
 
   final isPlatformDark = WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark;
   final bool initInDarkMode = Preferences.isSystemMode ? isPlatformDark : Preferences.isDarkMode;
@@ -58,17 +62,22 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   AppLifecycleState? _lastLifecycleState;
   bool _isReapplyingSystemUi = false;
+  late final Timer _historyMaintenanceTimer;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _historyMaintenanceTimer = Timer.periodic(const Duration(hours: 1), (_) {
+      unawaited(HistorialPartidasService.purgeExpiredSafely());
+    });
     _configureSystemUiCallback();
     _applyImmersiveMode();
   }
 
   @override
   void dispose() {
+    _historyMaintenanceTimer.cancel();
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       SystemChrome.setSystemUIChangeCallback(null);
     }
@@ -84,6 +93,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
       if (_lastLifecycleState == AppLifecycleState.resumed) {
         _applyImmersiveMode();
+        unawaited(HistorialPartidasService.purgeExpiredSafely());
       }
 
       if (Preferences.isSystemMode && _lastLifecycleState == AppLifecycleState.resumed) {

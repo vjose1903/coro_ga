@@ -110,6 +110,114 @@ abstract class AppLocalizations {
   /// **'My Games'**
   String get myGames;
 
+  /// No description provided for @gameHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Game history'**
+  String get gameHistory;
+
+  /// No description provided for @historySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'History settings'**
+  String get historySettings;
+
+  /// No description provided for @historyRetentionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how long finished games are kept.'**
+  String get historyRetentionDescription;
+
+  /// No description provided for @historyRetentionWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving will permanently delete records older than the selected period.'**
+  String get historyRetentionWarning;
+
+  /// No description provided for @historyKeepForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep forever'**
+  String get historyKeepForever;
+
+  /// No description provided for @historyRetentionDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String historyRetentionDays(int count);
+
+  /// No description provided for @deleteHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from history'**
+  String get deleteHistoryTitle;
+
+  /// No description provided for @deleteHistoryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This result will be permanently removed from history.'**
+  String get deleteHistoryDescription;
+
+  /// No description provided for @startFromHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay'**
+  String get startFromHistory;
+
+  /// No description provided for @historySwipeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe left to see the play again and delete options.'**
+  String get historySwipeHint;
+
+  /// No description provided for @historyActionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete the history action.'**
+  String get historyActionError;
+
+  /// No description provided for @finishedGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished games'**
+  String get finishedGames;
+
+  /// No description provided for @noFinishedGames.
+  ///
+  /// In en, this message translates to:
+  /// **'No finished games yet'**
+  String get noFinishedGames;
+
+  /// No description provided for @noFinishedGamesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your game results will appear here when you finish a game.'**
+  String get noFinishedGamesDescription;
+
+  /// No description provided for @historyLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load game history.'**
+  String get historyLoadError;
+
+  /// No description provided for @historyRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get historyRetry;
+
+  /// No description provided for @gameWinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Winner'**
+  String get gameWinner;
+
+  /// No description provided for @historyLimitDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'With PRO you can view your entire history.'**
+  String get historyLimitDescription;
+
   /// No description provided for @configuration.
   ///
   /// In en, this message translates to:

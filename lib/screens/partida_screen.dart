@@ -333,7 +333,7 @@ class _Body extends StatelessWidget {
     final double betweenCardGap = compactHeight
         ? ResponsiveApp.scaleHeight(22)
         : ResponsiveApp.scaleHeight(25);
-    final double adSpacing = ResponsiveApp.scaleHeight(15);
+    final double adSpacing = ResponsiveApp.scaleHeight(8);
 
     return Layout(
         panelController: panelController,
