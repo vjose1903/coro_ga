@@ -170,6 +170,18 @@ abstract class AppLocalizations {
   /// **'Error loading data.'**
   String get loadingDataError;
 
+  /// No description provided for @internetRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'An internet connection is required to use the app.'**
+  String get internetRequired;
+
+  /// No description provided for @internetRestoredHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app will start when the connection is restored.'**
+  String get internetRestoredHint;
+
   /// No description provided for @adErrorRematch.
   ///
   /// In en, this message translates to:

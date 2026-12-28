@@ -47,6 +47,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loadingDataError => 'Error al cargar datos.';
 
   @override
+  String get internetRequired =>
+      'Necesitas conexión a Internet para usar la aplicación.';
+
+  @override
+  String get internetRestoredHint =>
+      'La app se iniciará cuando se restablezca la conexión.';
+
+  @override
   String get adErrorRematch =>
       'Hubo un error y no se pudo completar la revancha.';
 

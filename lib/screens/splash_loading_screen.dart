@@ -10,8 +10,9 @@ import 'package:provider/provider.dart';
 import '../firebase_options.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/premium_provider.dart';
-import '../services/purchase_service.dart';
+import '../services/internet_connection_service.dart';
 import '../services/mobile_ads_service.dart';
+import '../services/purchase_service.dart';
 import '../shared_preferences/preferences.dart';
 import '../themes/app_themes.dart';
 import '../widgets/widgets.dart';
@@ -26,16 +27,57 @@ class SplashLoadingScreen extends StatefulWidget {
 class _SplashLoadingScreenState extends State<SplashLoadingScreen> {
   double _progress = 0;
   bool _hasError = false;
+  bool _isOffline = false;
+  bool _checkingConnection = false;
+  bool _initializing = false;
+  bool _initialized = false;
+  bool _navigating = false;
+  Timer? _connectionTimer;
 
   @override
   void initState() {
     super.initState();
+    _connectionTimer = Timer.periodic(const Duration(seconds: 8), (_) {
+      unawaited(_checkConnection());
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _startInitialization();
+      if (mounted) unawaited(_checkConnection());
     });
   }
 
+  @override
+  void dispose() {
+    _connectionTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _checkConnection() async {
+    if (!mounted || _checkingConnection || _navigating) return;
+    _checkingConnection = true;
+    final connected = await InternetConnectionService.hasConnection();
+    _checkingConnection = false;
+    if (!mounted) return;
+    if (_isOffline != !connected) {
+      setState(() => _isOffline = !connected);
+    }
+    if (!connected || _hasError || _initializing) return;
+    if (_initialized) {
+      _navigating = true;
+      _connectionTimer?.cancel();
+      unawaited(Navigator.of(context).pushReplacementNamed('home'));
+    } else {
+      unawaited(_startInitialization());
+    }
+  }
+
+  void _retryInitialization() {
+    setState(() => _hasError = false);
+    unawaited(_checkConnection());
+  }
+
   Future<void> _startInitialization() async {
+    if (!mounted || _initializing) return;
+    _initializing = true;
     setState(() {
       _progress = 0;
       _hasError = false;
@@ -53,6 +95,7 @@ class _SplashLoadingScreenState extends State<SplashLoadingScreen> {
         if (!mounted) return;
         debugPrint('Init step failed: ${step.label} -> $e');
         if (step.isRequired) {
+          _initializing = false;
           setState(() {
             _hasError = true;
           });
@@ -65,7 +108,10 @@ class _SplashLoadingScreenState extends State<SplashLoadingScreen> {
     }
 
     if (!mounted) return;
-    await Navigator.of(context).pushReplacementNamed('home');
+    _initializing = false;
+    _initialized = true;
+    // Confirm connectivity again before leaving the loading screen.
+    await _checkConnection();
   }
 
   List<_InitStep> _buildSteps() {
@@ -178,7 +224,7 @@ class _SplashLoadingScreenState extends State<SplashLoadingScreen> {
                                       ),
                                       const SizedBox(height: 20),
                                       LinearProgressIndicator(
-                                        value: _hasError ? null : _progress,
+                                        value: _isOffline ? 0 : _hasError ? null : _progress,
                                         color: AppThemes.colorPrimero,
                                         backgroundColor: AppThemes.themeColor_3,
                                       ),
@@ -188,10 +234,16 @@ class _SplashLoadingScreenState extends State<SplashLoadingScreen> {
                                         textAlign: TextAlign.left,
                                         style: theme.textTheme.bodyMedium?.copyWith(color: textColor),
                                       ),
+                                      if (_isOffline) ...[
+                                        const SizedBox(height: 12),
+                                        _InternetRequiredLabel(message: l10n.internetRequired),
+                                        const SizedBox(height: 8),
+                                        _InternetRestoredHint(message: l10n.internetRestoredHint),
+                                      ],
                                       if (_hasError) ...[
                                         const SizedBox(height: 16),
                                         ElevatedButton(
-                                          onPressed: _startInitialization,
+                                          onPressed: _retryInitialization,
                                           child: TextScale(l10n.loading),
                                         ),
                                       ],
@@ -235,7 +287,7 @@ class _SplashLoadingScreenState extends State<SplashLoadingScreen> {
                                 ),
                                 const SizedBox(height: 24),
                                 LinearProgressIndicator(
-                                  value: _hasError ? null : _progress,
+                                  value: _isOffline ? 0 : _hasError ? null : _progress,
                                   color: AppThemes.colorPrimero,
                                   backgroundColor: AppThemes.themeColor_3,
                                 ),
@@ -245,10 +297,16 @@ class _SplashLoadingScreenState extends State<SplashLoadingScreen> {
                                   textAlign: TextAlign.center,
                                   style: theme.textTheme.bodyMedium?.copyWith(color: textColor),
                                 ),
+                                if (_isOffline) ...[
+                                  const SizedBox(height: 12),
+                                  _InternetRequiredLabel(message: l10n.internetRequired),
+                                  const SizedBox(height: 8),
+                                  _InternetRestoredHint(message: l10n.internetRestoredHint),
+                                ],
                                 if (_hasError) ...[
                                   const SizedBox(height: 16),
                                   ElevatedButton(
-                                    onPressed: _startInitialization,
+                                    onPressed: _retryInitialization,
                                     child: TextScale(l10n.loading),
                                   ),
                                 ],
@@ -260,6 +318,60 @@ class _SplashLoadingScreenState extends State<SplashLoadingScreen> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InternetRestoredHint extends StatelessWidget {
+  const _InternetRestoredHint({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      message,
+      textAlign: TextAlign.center,
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+        fontSize: 12,
+      ),
+    );
+  }
+}
+
+class _InternetRequiredLabel extends StatelessWidget {
+  const _InternetRequiredLabel({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFC107),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            const ExcludeSemantics(
+              child: Icon(Icons.wifi_off, color: Color(0xFF211800)),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Color(0xFF211800), fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
         ),
       ),
     );

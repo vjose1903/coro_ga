@@ -15,6 +15,8 @@
   "loading": "Cargando...",
   "loadingData": "Cargando datos...",
   "loadingDataError": "Error al cargar datos.",
+  "internetRequired": "Necesitas conexión a Internet para usar la aplicación.",
+  "internetRestoredHint": "La app se iniciará cuando se restablezca la conexión.",
   "adErrorRematch": "Hubo un error y no se pudo completar la revancha.",
   "rematchExecutionError": "Ha ocurrido un error al ejecutar la revancha.",
   "rematchAdUnavailable": "El anuncio no está disponible ahora. Inténtalo de nuevo.",

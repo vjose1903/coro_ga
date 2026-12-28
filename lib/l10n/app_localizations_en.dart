@@ -46,6 +46,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadingDataError => 'Error loading data.';
 
   @override
+  String get internetRequired =>
+      'An internet connection is required to use the app.';
+
+  @override
+  String get internetRestoredHint =>
+      'The app will start when the connection is restored.';
+
+  @override
   String get adErrorRematch =>
       'There was an error and the rematch could not be completed.';
 
