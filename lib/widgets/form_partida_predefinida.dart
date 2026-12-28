@@ -192,7 +192,7 @@ class FormPartidaPredefinida extends StatelessWidget {
                                           Expanded(
                                             child: _ActionButton(
                                               label: AppLocalizations.of(context)!.back,
-                                              icon: FontAwesomeIcons.arrowLeft,
+                                              icon: FontAwesomeIcons.arrowLeft.data,
                                               isDestructive: true,
                                               onTap: () {
                                                 context.read<PartidaPredefinidaProvider>().resetForm();
@@ -204,7 +204,7 @@ class FormPartidaPredefinida extends StatelessWidget {
                                           Expanded(
                                             child: _ActionButton(
                                               label: isEditing ? AppLocalizations.of(context)!.save : AppLocalizations.of(context)!.create,
-                                              icon: isEditing ? FontAwesomeIcons.floppyDisk : FontAwesomeIcons.plus,
+                                              icon: isEditing ? FontAwesomeIcons.floppyDisk.data : FontAwesomeIcons.plus.data,
                                               isPrimary: true,
                                               onTap: () => crearEditarPartida(context: context, form: form),
                                             ),
@@ -309,7 +309,7 @@ class FormPartidaPredefinida extends StatelessWidget {
                                     Expanded(
                                       child: _ActionButton(
                                         label: AppLocalizations.of(context)!.back,
-                                        icon: FontAwesomeIcons.arrowLeft,
+                                        icon: FontAwesomeIcons.arrowLeft.data,
                                         isDestructive: true,
                                         onTap: () {
                                           context.read<PartidaPredefinidaProvider>().resetForm();
@@ -321,7 +321,7 @@ class FormPartidaPredefinida extends StatelessWidget {
                                     Expanded(
                                       child: _ActionButton(
                                         label: isEditing ? AppLocalizations.of(context)!.save : AppLocalizations.of(context)!.create,
-                                        icon: isEditing ? FontAwesomeIcons.floppyDisk : FontAwesomeIcons.plus,
+                                        icon: isEditing ? FontAwesomeIcons.floppyDisk.data : FontAwesomeIcons.plus.data,
                                         isPrimary: true,
                                         onTap: () => crearEditarPartida(context: context, form: form),
                                       ),
@@ -397,7 +397,7 @@ class _FormHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return HeaderSection(
       panelController: null,
-      icon: isEditing ? FontAwesomeIcons.penToSquare : FontAwesomeIcons.gamepad,
+      icon: isEditing ? FontAwesomeIcons.penToSquare.data : FontAwesomeIcons.gamepad.data,
       iconOffset: isEditing ? const Offset(0.6, -0.7) : const Offset(-1.5, 0),
       iconBackgroundColor: isEditing ? const Color(0xFF29B6F6) : const Color(0xFF66BB6A),
       title: isEditing ? AppLocalizations.of(context)!.editPredefinedGame : AppLocalizations.of(context)!.newPredefinedGame,
@@ -451,7 +451,7 @@ class _JugadoresCounter extends StatelessWidget {
           Row(
             children: [
               IconScale(
-                FontAwesomeIcons.userGroup,
+                FontAwesomeIcons.userGroup.data,
                 size: useLandscapeLayout ? 12 : 14,
                 color: isDark ? Colors.white54 : Colors.black54,
               ),
@@ -472,7 +472,7 @@ class _JugadoresCounter extends StatelessWidget {
             children: [
               // Botón restar
               _CounterButton(
-                icon: FontAwesomeIcons.minus,
+                icon: FontAwesomeIcons.minus.data,
                 color: const Color(0xFFEF5350),
                 onTap: onRemove,
                 useLandscapeLayout: useLandscapeLayout,
@@ -510,7 +510,7 @@ class _JugadoresCounter extends StatelessWidget {
               const SizedBox(width: 10),
               // Botón sumar
               _CounterButton(
-                icon: FontAwesomeIcons.plus,
+                icon: FontAwesomeIcons.plus.data,
                 color: const Color(0xFF66BB6A),
                 onTap: onAdd,
                 useLandscapeLayout: useLandscapeLayout,

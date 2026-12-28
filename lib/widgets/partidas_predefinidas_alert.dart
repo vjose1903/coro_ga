@@ -181,7 +181,7 @@ class _PredefinidaHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return HeaderSection(
       panelController: null,
-      icon: FontAwesomeIcons.layerGroup,
+      icon: FontAwesomeIcons.layerGroup.data,
       iconBackgroundColor: AppThemes.colorPrimero,
       title: AppLocalizations.of(context)!.predefinedGames,
       subtitle: isReordering ? AppLocalizations.of(context)!.dragToReorder : AppLocalizations.of(context)!.tapToSelect,
@@ -220,7 +220,7 @@ class _AddButton extends StatelessWidget {
               ),
             ],
           ),
-          child: IconScale(FontAwesomeIcons.plus, color: Colors.white, size: useLandscapeLayout ? 12 : 16),
+          child: IconScale(FontAwesomeIcons.plus.data, color: Colors.white, size: useLandscapeLayout ? 12 : 16),
         ),
       ),
     );
@@ -303,7 +303,7 @@ class _CloseButton extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                IconScale(FontAwesomeIcons.xmark, color: Colors.white, size: useLandscapeLayout ? 10 : 14),
+                IconScale(FontAwesomeIcons.xmark.data, color: Colors.white, size: useLandscapeLayout ? 10 : 14),
                 const SizedBox(width: 8),
                 TextScale(
                   AppLocalizations.of(context)!.close,
@@ -369,7 +369,7 @@ class PartidasScrollView extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   child: IconScale(
-                    FontAwesomeIcons.layerGroup,
+                    FontAwesomeIcons.layerGroup.data,
                     size: 32,
                     color: AppThemes.colorPrimero.withValues(alpha: 0.5),
                   ),
@@ -421,8 +421,8 @@ class PartidasScrollView extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const IconScale(
-                                  FontAwesomeIcons.circleInfo,
+                                IconScale(
+                                  FontAwesomeIcons.circleInfo.data,
                                   size: 12,
                                   color: Colors.grey,
                                 ),
@@ -571,7 +571,7 @@ class ReorderableItem extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconScale(
-                              FontAwesomeIcons.user,
+                              FontAwesomeIcons.user.data,
                               size: 8,
                               color: Colors.white.withValues(alpha: 0.6),
                             ),
@@ -633,7 +633,7 @@ class ReorderableItem extends StatelessWidget {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const IconScale(FontAwesomeIcons.penToSquare, size: 12, color: Colors.white),
+                                  IconScale(FontAwesomeIcons.penToSquare.data, size: 12, color: Colors.white),
                                   const SizedBox(width: 6),
                                   TextScale(
                                     l10n.edit,
@@ -680,8 +680,8 @@ class ReorderableItem extends StatelessWidget {
                           ),
                         ],
                       ),
-                      child: const Center(
-                        child: IconScale(FontAwesomeIcons.minus, color: Colors.white, size: 12),
+                      child: Center(
+                        child: IconScale(FontAwesomeIcons.minus.data, color: Colors.white, size: 12),
                       ),
                     ),
                   ),

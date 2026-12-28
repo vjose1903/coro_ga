@@ -444,7 +444,7 @@ class _EmptyState extends StatelessWidget {
               child: Transform.translate(
                 offset: Offset(effectiveIcon * -0.05, 0),
                 child: IconScale(
-                  FontAwesomeIcons.gamepad,
+                  FontAwesomeIcons.gamepad.data,
                   size: useLandscapeLayout ? 30 : 40,
                   color: AppThemes.colorPrimero.withValues(alpha: 0.6),
                 ),
@@ -1374,7 +1374,7 @@ class _ReviewSectionState extends State<_ReviewSection> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return _MenuActionButton(
-      icon: FontAwesomeIcons.solidStar,
+      icon: FontAwesomeIcons.solidStar.data,
       title: l10n.reviewCardTitle,
       onTap: _handleReviewTap,
       useLandscapeLayout: widget.useLandscapeLayout,
@@ -1422,7 +1422,7 @@ class _AboutButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return _MenuActionButton(
-      icon: FontAwesomeIcons.circleInfo,
+      icon: FontAwesomeIcons.circleInfo.data,
       title: l10n.aboutTitle,
       onTap: () => _openAbout(context),
       useLandscapeLayout: useLandscapeLayout,

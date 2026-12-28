@@ -73,7 +73,7 @@ class _AddJugadorState extends State<AddJugador> {
                   const SizedBox(height: 16),
 
                   // Sección jugadores actuales
-                  _SectionTitle(title: AppLocalizations.of(context)!.addPlayer, icon: FontAwesomeIcons.plus),
+                  _SectionTitle(title: AppLocalizations.of(context)!.addPlayer, icon: FontAwesomeIcons.plus.data),
                   const SizedBox(height: 10),
 
                   // Input Nombre + Botón agregar
@@ -98,7 +98,7 @@ class _AddJugadorState extends State<AddJugador> {
                   // Sección jugadores actuales
                   _SectionTitle(
                     title: AppLocalizations.of(context)!.currentPlayers,
-                    icon: FontAwesomeIcons.users,
+                    icon: FontAwesomeIcons.users.data,
                     count: cantJugadores,
                   ),
                   const SizedBox(height: 8),
@@ -223,7 +223,7 @@ class _AddJugadorHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return HeaderSection(
       panelController: panelController,
-      icon: FontAwesomeIcons.userPlus,
+      icon: FontAwesomeIcons.userPlus.data,
       iconBackgroundColor: const Color(0xFF4CAF50),
       title: AppLocalizations.of(context)!.players,
       subtitle: AppLocalizations.of(context)!.playersInGame(cantJugadores),
@@ -322,7 +322,7 @@ class _AddIconButton extends StatelessWidget {
           ),
           child: Center(
             child: IconScale(
-              FontAwesomeIcons.plus,
+              FontAwesomeIcons.plus.data,
               color: Colors.white,
               size: isWide ? 19 : 15,
             ),

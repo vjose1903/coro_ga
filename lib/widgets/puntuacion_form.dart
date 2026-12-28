@@ -903,7 +903,7 @@ class _JugadorHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return HeaderSection(
       panelController: panelController,
-      icon: FontAwesomeIcons.user,
+      icon: FontAwesomeIcons.user.data,
       iconBackgroundColor: AppThemes.colorPrimero,
       title: nombre,
       subtitle: AppLocalizations.of(context)!.playerScore(puntuacion),

@@ -184,19 +184,19 @@ class CustomAlertDialog {
 
     switch (type) {
       case DialogType.error:
-        iconData = FontAwesomeIcons.circleXmark;
+        iconData = FontAwesomeIcons.circleXmark.data;
         gradientColors = [const Color(0xFFEF5350), const Color(0xFFE53935)];
         break;
       case DialogType.success:
-        iconData = FontAwesomeIcons.circleCheck;
+        iconData = FontAwesomeIcons.circleCheck.data;
         gradientColors = [const Color(0xFF66BB6A), const Color(0xFF43A047)];
         break;
       case DialogType.warning:
-        iconData = FontAwesomeIcons.triangleExclamation;
+        iconData = FontAwesomeIcons.triangleExclamation.data;
         gradientColors = [const Color(0xFFFFB74D), const Color(0xFFFFA726)];
         break;
       case DialogType.info:
-        iconData = FontAwesomeIcons.circleInfo;
+        iconData = FontAwesomeIcons.circleInfo.data;
         gradientColors = [const Color(0xFF42A5F5), const Color(0xFF1E88E5)];
         break;
       case DialogType.custom:

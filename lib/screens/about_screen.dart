@@ -130,7 +130,7 @@ class _AboutContent extends StatelessWidget {
                         child: Column(
                           children: [
                             _SectionCard(
-                              icon: FontAwesomeIcons.gamepad,
+                              icon: FontAwesomeIcons.gamepad.data,
                               title: l10n.aboutAppTitle,
                               child: TextScale(
                                 l10n.aboutAppDescription,
@@ -145,7 +145,7 @@ class _AboutContent extends StatelessWidget {
                             ),
                             const SizedBox(height: 16),
                             _SectionCard(
-                              icon: FontAwesomeIcons.shieldHalved,
+                              icon: FontAwesomeIcons.shieldHalved.data,
                               title: l10n.privacyPolicyTitle,
                               child: Column(
                                 children: [
@@ -241,7 +241,7 @@ class _AboutContent extends StatelessWidget {
               const SizedBox(height: 32),
               // About Section
               _SectionCard(
-                icon: FontAwesomeIcons.gamepad,
+                icon: FontAwesomeIcons.gamepad.data,
                 title: l10n.aboutAppTitle,
                 child: TextScale(
                   l10n.aboutAppDescription,
@@ -257,7 +257,7 @@ class _AboutContent extends StatelessWidget {
               const SizedBox(height: 16),
               // Privacy Section
               _SectionCard(
-                icon: FontAwesomeIcons.shieldHalved,
+                icon: FontAwesomeIcons.shieldHalved.data,
                 title: l10n.privacyPolicyTitle,
                 child: Column(
                   children: [
@@ -331,8 +331,8 @@ class _PrivacyPolicyButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const IconScale(
-                FontAwesomeIcons.arrowUpRightFromSquare,
+              IconScale(
+                FontAwesomeIcons.arrowUpRightFromSquare.data,
                 size: 14,
                 color: Colors.white,
               ),

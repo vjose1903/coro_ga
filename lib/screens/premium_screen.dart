@@ -150,7 +150,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
 
                   final features = [
                     _FeatureItem(
-                      icon: FontAwesomeIcons.userGroup,
+                      icon: FontAwesomeIcons.userGroup.data,
                       title: AppLocalizations.of(context)!.unlimitedPlayers,
                       description: AppLocalizations.of(context)!.unlimitedPlayersDesc,
                       delay: 400,
@@ -158,7 +158,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
                       isWide: isWide,
                     ),
                     _FeatureItem(
-                      icon: FontAwesomeIcons.gamepad,
+                      icon: FontAwesomeIcons.gamepad.data,
                       title: AppLocalizations.of(context)!.unlimitedGames,
                       description: AppLocalizations.of(context)!.unlimitedGamesDesc,
                       delay: 500,
@@ -166,7 +166,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
                       isWide: isWide,
                     ),
                     _FeatureItem(
-                      icon: FontAwesomeIcons.gamepad,
+                      icon: FontAwesomeIcons.gamepad.data,
                       title: AppLocalizations.of(context)!.predefinedGamesFeature,
                       description: AppLocalizations.of(context)!.predefinedGamesDesc,
                       delay: 600,
@@ -174,7 +174,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
                       isWide: isWide,
                     ),
                     _FeatureItem(
-                      icon: FontAwesomeIcons.clockRotateLeft,
+                      icon: FontAwesomeIcons.clockRotateLeft.data,
                       title: AppLocalizations.of(context)!.fullHistory,
                       description: AppLocalizations.of(context)!.fullHistoryDesc,
                       delay: 700,
@@ -182,7 +182,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
                       isWide: isWide,
                     ),
                     _FeatureItem(
-                      icon: FontAwesomeIcons.ban,
+                      icon: FontAwesomeIcons.ban.data,
                       title: AppLocalizations.of(context)!.noAds,
                       description: AppLocalizations.of(context)!.noAdsDesc,
                       delay: 800,
@@ -212,7 +212,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         IconScale(
-                          FontAwesomeIcons.lock,
+                          FontAwesomeIcons.lock.data,
                           size: 12,
                           color: isDark ? Colors.white38 : Colors.grey[400],
                         ),
@@ -415,7 +415,7 @@ class _BackButton extends StatelessWidget {
               ),
               child: Center(
                 child: IconScale(
-                  FontAwesomeIcons.arrowLeft,
+                  FontAwesomeIcons.arrowLeft.data,
                   size: iconSize,
                   color: isDark ? Colors.white70 : AppThemes.colorCuarto,
                 ),
@@ -583,8 +583,8 @@ class _FeatureItem extends StatelessWidget {
                 ),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Center(
-                child: IconScale(FontAwesomeIcons.check, size: 12, color: Colors.white),
+              child: Center(
+                child: IconScale(FontAwesomeIcons.check.data, size: 12, color: Colors.white),
               ),
             ),
           ],
@@ -639,8 +639,8 @@ class _AlreadyPremiumCard extends StatelessWidget {
                 ),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Center(
-                child: IconScale(FontAwesomeIcons.crown, size: 16, color: Colors.white),
+              child: Center(
+                child: IconScale(FontAwesomeIcons.crown.data, size: 16, color: Colors.white),
               ),
             ),
             const SizedBox(width: 14),
@@ -720,7 +720,7 @@ class _BuyButton extends StatelessWidget {
                         ),
                         const SizedBox(width: 10),
                       ],
-                      IconScale(FontAwesomeIcons.crown, size: useLandscapeLayout ? (isWide ? 17 : 13) : 18, color: Colors.white),
+                      IconScale(FontAwesomeIcons.crown.data, size: useLandscapeLayout ? (isWide ? 17 : 13) : 18, color: Colors.white),
                       const SizedBox(width: 10),
                       TextScale(
                         AppLocalizations.of(context)!.getPro,

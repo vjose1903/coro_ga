@@ -56,7 +56,7 @@ class ListJugadores extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: IconScale(
-                FontAwesomeIcons.userSlash,
+                FontAwesomeIcons.userSlash.data,
                 size: 24,
                 color: AppThemes.colorPrimero.withValues(alpha: 0.5),
               ),
@@ -264,12 +264,12 @@ class _JugadorItem extends StatelessWidget {
                 const SizedBox(width: 8),
 
                 // Botón editar
-                _MiniButton(icon: FontAwesomeIcons.penToSquare, onTap: onEdit, isWide: isWide, useLandscapeLayout: useLandscapeLayout),
+                _MiniButton(icon: FontAwesomeIcons.penToSquare.data, onTap: onEdit, isWide: isWide, useLandscapeLayout: useLandscapeLayout),
 
                 // Botón eliminar
                 if (canDelete) ...[
                   const SizedBox(width: 6),
-                  _MiniButton(icon: FontAwesomeIcons.trash, onTap: onDelete, isDestructive: true, isWide: isWide, useLandscapeLayout: useLandscapeLayout),
+                  _MiniButton(icon: FontAwesomeIcons.trash.data, onTap: onDelete, isDestructive: true, isWide: isWide, useLandscapeLayout: useLandscapeLayout),
                 ],
               ],
             ),

@@ -46,25 +46,25 @@ class Toast {
         backgroundColor = isDark ? const Color(0xFF1A3A5C) : const Color(0xFFE8F4FD);
         borderColor = const Color(0xFF42A5F5);
         iconColor = const Color(0xFF1E88E5);
-        iconData = FontAwesomeIcons.circleInfo;
+        iconData = FontAwesomeIcons.circleInfo.data;
         break;
       case ToastType.error:
         backgroundColor = isDark ? const Color(0xFF4A1F1F) : const Color(0xFFFDECEC);
         borderColor = const Color(0xFFEF5350);
         iconColor = const Color(0xFFE53935);
-        iconData = FontAwesomeIcons.circleXmark;
+        iconData = FontAwesomeIcons.circleXmark.data;
         break;
       case ToastType.success:
         backgroundColor = isDark ? const Color(0xFF1F3D1F) : const Color(0xFFEDF7ED);
         borderColor = const Color(0xFF66BB6A);
         iconColor = const Color(0xFF43A047);
-        iconData = FontAwesomeIcons.circleCheck;
+        iconData = FontAwesomeIcons.circleCheck.data;
         break;
       case ToastType.warning:
         backgroundColor = isDark ? const Color(0xFF4A3A1F) : const Color(0xFFFFF8E6);
         borderColor = const Color(0xFFFFB74D);
         iconColor = const Color(0xFFFFA726);
-        iconData = FontAwesomeIcons.triangleExclamation;
+        iconData = FontAwesomeIcons.triangleExclamation.data;
         break;
     }
 

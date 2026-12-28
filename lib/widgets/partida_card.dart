@@ -175,7 +175,7 @@ class _PartidaCardState extends State<PartidaCard> {
                               Row(
                                 children: [
                                   _InfoChip(
-                                    icon: FontAwesomeIcons.users,
+                                    icon: FontAwesomeIcons.users.data,
                                     label: widget.partida.cantJugadores.toString(),
                                     useLandscapeLayout: useLandscapeLayout,
                                   ),

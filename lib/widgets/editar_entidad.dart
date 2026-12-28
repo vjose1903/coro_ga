@@ -42,12 +42,12 @@ class EditarEntidad extends StatelessWidget {
     if (isPartida) {
       tipo = l10n.editGame.split(' ').last;
       entidad = partida;
-      icon = FontAwesomeIcons.gamepad;
+      icon = FontAwesomeIcons.gamepad.data;
       offset = const Offset(-1.5, 0);
     } else {
       tipo = l10n.editPlayer.split(' ').last;
       entidad = jugador;
-      icon = FontAwesomeIcons.user;
+      icon = FontAwesomeIcons.user.data;
       offset = const Offset(0, 0);
     }
 
@@ -122,7 +122,7 @@ class EditarEntidad extends StatelessWidget {
                       Expanded(
                         child: _ActionButton(
                             label: l10n.cancel,
-                            icon: FontAwesomeIcons.xmark,
+                            icon: FontAwesomeIcons.xmark.data,
                             isDestructive: true,
                             onTap: () async {
                               FocusManager.instance.primaryFocus?.unfocus();
@@ -145,7 +145,7 @@ class EditarEntidad extends StatelessWidget {
                       Expanded(
                         child: _ActionButton(
                             label: l10n.save,
-                            icon: FontAwesomeIcons.check,
+                            icon: FontAwesomeIcons.check.data,
                             isPrimary: true,
                             onTap: () {
                               aceptarFunction(context, entidad, form: form, jugadorProvider: jugadorProvider, partidaProvider: partidaProvider, previusPage: previusPage, resetEntidadesEditar: resetEntidadesEditar, isPartida: isPartida, pageController: pageController, panelController: panelController, onClose: onClose);

@@ -449,8 +449,8 @@ class _PlantillasButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const IconScale(
-                FontAwesomeIcons.layerGroup,
+              IconScale(
+                FontAwesomeIcons.layerGroup.data,
                 size: 14,
                 color: Colors.white,
               ),
@@ -503,7 +503,7 @@ class _JugadoresSection extends StatelessWidget {
                 ),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Center(child: Transform.translate(offset: const Offset(-1.0, 0.0), child: IconScale(FontAwesomeIcons.users, color: Colors.white, size: iconSize))),
+              child: Center(child: Transform.translate(offset: const Offset(-1.0, 0.0), child: IconScale(FontAwesomeIcons.users.data, color: Colors.white, size: iconSize))),
             ),
             const SizedBox(width: 10),
             TextScale(
@@ -597,8 +597,8 @@ class _AddPlayerButton extends StatelessWidget {
               ),
             ],
           ),
-          child: const Center(
-            child: IconScale(FontAwesomeIcons.plus, size: 14, color: Colors.white),
+          child: Center(
+            child: IconScale(FontAwesomeIcons.plus.data, size: 14, color: Colors.white),
           ),
         ),
       ),
@@ -639,7 +639,7 @@ class _CreateButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const IconScale(FontAwesomeIcons.plus, size: 16, color: Colors.white),
+              IconScale(FontAwesomeIcons.plus.data, size: 16, color: Colors.white),
               const SizedBox(width: 10),
               TextScale(
                 AppLocalizations.of(context)!.createGame,
@@ -810,8 +810,8 @@ class _JugadorInputState extends State<_JugadorInput> {
                     ),
                   ],
                 ),
-                child: const Center(
-                  child: IconScale(FontAwesomeIcons.minus, size: 12, color: Colors.white),
+                child: Center(
+                  child: IconScale(FontAwesomeIcons.minus.data, size: 12, color: Colors.white),
                 ),
               ),
             ),
