@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -551,6 +552,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aboutAppDescription =>
       'Coro Games es tu compañero perfecto para llevar el puntaje de tus juegos de mesa favoritos. Ya sea dominó, cartas, dados o cualquier otro juego, nuestra app te permite registrar puntuaciones, gestionar jugadores y ver el historial de partidas de forma fácil y rápida.';
+
+  @override
+  String get adPrivacyOptions => 'Opciones de privacidad de anuncios';
 
   @override
   String get privacyPolicyTitle => 'Privacidad y Transparencia';

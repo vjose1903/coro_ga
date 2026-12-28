@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -540,6 +541,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aboutAppDescription =>
       'Coro Games is your perfect companion for keeping score in your favorite board games. Whether it\'s dominoes, cards, dice or any other game, our app lets you record scores, manage players and view game history quickly and easily.';
+
+  @override
+  String get adPrivacyOptions => 'Ad privacy options';
 
   @override
   String get privacyPolicyTitle => 'Privacy & Transparency';

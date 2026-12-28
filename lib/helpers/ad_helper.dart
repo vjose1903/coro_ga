@@ -38,7 +38,7 @@ class AdHelper {
   /// Retorna el Ad Unit ID correcto según el entorno (debug/release)
   static String getBannerAdUnitId(AdLocation location) {
     // En modo debug usa IDs de prueba
-    if (kDebugMode) return _testBannerId();
+    if (!kReleaseMode) return _testBannerId();
 
     final productionId = _getProductionBannerId(location);
     return productionId;
@@ -46,14 +46,14 @@ class AdHelper {
 
   /// Retorna el Interstitial Ad Unit ID correcto según el entorno
   static String getInterstitialAdUnitId() {
-    if (kDebugMode) return _testInterstitialId();
+    if (!kReleaseMode) return _testInterstitialId();
     final productionId = _getRemoteValue(Platform.isIOS ? 'AD_IOS_INTERSTITIAL' : 'AD_INTERSTITIAL');
     return productionId;
   }
 
   /// Retorna el Rewarded Ad Unit ID correcto según el entorno y ubicación
   static String getRewardedAdUnitId(RewardedAdLocation location) {
-    if (kDebugMode) return _testRewardedId();
+    if (!kReleaseMode) return _testRewardedId();
 
     final productionId = _getProductionRewardedId(location);
     return productionId;

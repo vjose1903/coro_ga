@@ -1,16 +1,17 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:provider/provider.dart';
 
 import '../firebase_options.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/premium_provider.dart';
 import '../services/purchase_service.dart';
+import '../services/mobile_ads_service.dart';
 import '../shared_preferences/preferences.dart';
 import '../themes/app_themes.dart';
 import '../widgets/widgets.dart';
@@ -112,13 +113,7 @@ class _SplashLoadingScreenState extends State<SplashLoadingScreen> {
   }
 
   Future<void> _initializeMobileAds() async {
-    await MobileAds.instance.initialize();
-    await MobileAds.instance.updateRequestConfiguration(
-      RequestConfiguration(
-        tagForChildDirectedTreatment: TagForChildDirectedTreatment.yes,
-        maxAdContentRating: MaxAdContentRating.g,
-      ),
-    );
+    unawaited(MobileAdsService.instance.initialize());
   }
 
   @override

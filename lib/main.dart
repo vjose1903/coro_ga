@@ -28,7 +28,7 @@ void main() async {
     ChangeNotifierProvider(create: (_) => FormPartidaProvider()),
     ChangeNotifierProvider(create: (_) => SlideUpProvider()),
     ChangeNotifierProvider(create: (_) => JugadorProvider()),
-    ChangeNotifierProvider(create: (_) => GoogleAdsProvider()),
+    ChangeNotifierProvider(create: (_) => GoogleAdsProvider(isPremium: () => premiumProvider.isPremium)),
     ChangeNotifierProvider(create: (_) => ReorderableProvider()),
     ChangeNotifierProvider(create: (_) => PartidaPredefinidaProvider()),
     ChangeNotifierProvider(create: (_) => ThemeProvider(isDarkMode_: initInDarkMode)),

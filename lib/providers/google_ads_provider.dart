@@ -1,195 +1,186 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../helpers/helpers.dart';
-import '../shared_preferences/preferences.dart';
-import '../utils/utils.dart';
+import '../services/mobile_ads_service.dart';
 
 class GoogleAdsProvider extends ChangeNotifier {
-  InterstitialAd? interstitialAd;
-  Function? onCloseFunction_;
-  bool _showOnLoad = false;
-  int _interstitialLoadAttempts = 0;
-  bool _isInterstitialLoading = false;
-  bool _adLoadingVisible = false;
-
-  RewardedAd? rewardedAd;
-  Function? onRewardedCloseFunction_;
-  Function? onRewardEarnedFunction_;
-  Function? onRewardedErrorFunction_;
-  int _rewardedLoadAttempts = 0;
-  bool _isRewardedLoading = false;
-
-  void _showAdLoading() {
-    if (_adLoadingVisible) return;
-    _adLoadingVisible = true;
-    MyLoading.show();
+  GoogleAdsProvider({required bool Function() isPremium})
+    : _isPremium = isPremium {
+    _ads.addListener(_onAdsChanged);
   }
 
-  void _hideAdLoading() {
-    if (!_adLoadingVisible) return;
-    _adLoadingVisible = false;
-    MyLoading.close();
+  final bool Function() _isPremium;
+  final _ads = MobileAdsService.instance;
+  InterstitialAd? interstitialAd;
+  RewardedAd? rewardedAd;
+  bool _interstitialLoading = false;
+  bool _rewardedLoading = false;
+  bool _showing = false;
+  bool _disposed = false;
+  RewardedAdLocation? _rewardedLocation;
+
+  bool get _canLoad => !_disposed && _ads.ready && !_isPremium();
+
+  void _onAdsChanged() {
+    if (!_canLoad) {
+      final interstitial = interstitialAd;
+      final rewarded = rewardedAd;
+      interstitialAd = null;
+      rewardedAd = null;
+      if (interstitial != null) unawaited(interstitial.dispose());
+      if (rewarded != null) unawaited(rewarded.dispose());
+      return;
+    }
+    loadInterstitialAd();
+    if (_rewardedLocation != null) loadRewardedAd(_rewardedLocation!);
   }
 
   void loadInterstitialAd({int attempt = 1}) {
-    if (Preferences.isPremium) return;
-    if (interstitialAd != null || _isInterstitialLoading) return;
-
-    _isInterstitialLoading = true;
-    _interstitialLoadAttempts = attempt;
-    final adUnitId = AdHelper.getInterstitialAdUnitId();
-    if (adUnitId.isEmpty) {
-      _isInterstitialLoading = false;
-      return;
-    }
-    InterstitialAd.load(
-      adUnitId: adUnitId,
-      request: const AdRequest(),
-      adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (ad) {
-          _isInterstitialLoading = false;
-          ad.fullScreenContentCallback = FullScreenContentCallback(
-            onAdShowedFullScreenContent: (ad) {
-              _hideAdLoading();
-            },
-            onAdFailedToShowFullScreenContent: (ad, error) {
-              _hideAdLoading();
-              onCloseFunction_ != null ? onCloseFunction_!() : null;
-              cleanInterstitialAd();
-            },
-            onAdDismissedFullScreenContent: (ad) {
-              _hideAdLoading();
-              onCloseFunction_ != null ? onCloseFunction_!() : null;
-
-              cleanInterstitialAd();
-            },
-          );
-
-          interstitialAd = ad;
-          if (_showOnLoad) {
-            _showOnLoad = false;
-            interstitialAd!.show();
-          }
-        },
-        onAdFailedToLoad: (err) {
-          _isInterstitialLoading = false;
-          Fun.logColor(color: Colores.red, body: 'Failed to load an interstitial ad: ${err.message}');
-          if (_interstitialLoadAttempts < 2) {
-            loadInterstitialAd(attempt: _interstitialLoadAttempts + 1);
-            return;
-          }
-          _hideAdLoading();
-          onCloseFunction_ != null ? onCloseFunction_!() : null;
-          _showOnLoad = false;
-          cleanInterstitialAd();
-        },
-      ),
+    if (!_canLoad || interstitialAd != null || _interstitialLoading) return;
+    _interstitialLoading = true;
+    unawaited(
+      InterstitialAd.load(
+        adUnitId: AdHelper.getInterstitialAdUnitId(),
+        request: const AdRequest(),
+        adLoadCallback: InterstitialAdLoadCallback(
+          onAdLoaded: (ad) {
+            _interstitialLoading = false;
+            if (!_canLoad) {
+              unawaited(ad.dispose());
+              return;
+            }
+            interstitialAd = ad;
+          },
+          onAdFailedToLoad: (error) {
+            _interstitialLoading = false;
+            debugPrint('Interstitial load failed: $error');
+          },
+        ),
+      ).catchError((Object error) {
+        _interstitialLoading = false;
+        debugPrint('Interstitial request failed: $error');
+      }),
     );
   }
 
-  void showInterstitialAd({required Function onCloseFunction}) {
-    if (Preferences.isPremium) {
+  void showInterstitialAd({required VoidCallback onCloseFunction}) {
+    final ad = interstitialAd;
+    if (!_canLoad || _showing || ad == null) {
       onCloseFunction();
+      loadInterstitialAd();
       return;
     }
-    onCloseFunction_ = onCloseFunction;
-    if (interstitialAd != null) {
-      _showAdLoading();
-      interstitialAd!.show();
-      return;
+    interstitialAd = null;
+    _showing = true;
+    bool finished = false;
+    void finish() {
+      if (finished) return;
+      finished = true;
+      _showing = false;
+      unawaited(ad.dispose());
+      onCloseFunction();
+      loadInterstitialAd();
     }
-    _showAdLoading();
-    _showOnLoad = true;
-    loadInterstitialAd();
-  }
 
-  void cleanInterstitialAd() {
-    _isInterstitialLoading = false;
-    if (interstitialAd != null) interstitialAd!.dispose();
-    if (interstitialAd != null) interstitialAd = null;
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (_) => finish(),
+      onAdFailedToShowFullScreenContent: (_, error) {
+        debugPrint('Interstitial show failed: $error');
+        finish();
+      },
+    );
+    unawaited(
+      ad.show().catchError((Object error) {
+        debugPrint('Interstitial show request failed: $error');
+        finish();
+      }),
+    );
   }
 
   void loadRewardedAd(RewardedAdLocation location, {int attempt = 1}) {
-    if (Preferences.isPremium) return;
-    if (rewardedAd != null || _isRewardedLoading) return;
-
-    _isRewardedLoading = true;
-    _rewardedLoadAttempts = attempt;
-    final adUnitId = AdHelper.getRewardedAdUnitId(location);
-    if (adUnitId.isEmpty) {
-      _isRewardedLoading = false;
-      return;
-    }
-    RewardedAd.load(
-      adUnitId: adUnitId,
-      request: const AdRequest(),
-      rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: (ad) {
-          _isRewardedLoading = false;
-          ad.fullScreenContentCallback = FullScreenContentCallback(
-            onAdShowedFullScreenContent: (ad) {
-              _hideAdLoading();
-            },
-            onAdFailedToShowFullScreenContent: (ad, error) {
-              _hideAdLoading();
-              onRewardedErrorFunction_?.call();
-              cleanRewardedAd();
-            },
-            onAdDismissedFullScreenContent: (ad) {
-              _hideAdLoading();
-              onRewardedCloseFunction_?.call();
-              cleanRewardedAd();
-            },
-          );
-
-          rewardedAd = ad;
-        },
-        onAdFailedToLoad: (err) {
-          _isRewardedLoading = false;
-          Fun.logColor(color: Colores.red, body: 'Failed to load a rewarded ad: ${err.message}');
-          if (_rewardedLoadAttempts < 2) {
-            loadRewardedAd(location, attempt: _rewardedLoadAttempts + 1);
-            return;
-          }
-          _hideAdLoading();
-          onRewardedErrorFunction_?.call();
-          cleanRewardedAd();
-        },
-      ),
+    _rewardedLocation = location;
+    if (!_canLoad || rewardedAd != null || _rewardedLoading) return;
+    _rewardedLoading = true;
+    unawaited(
+      RewardedAd.load(
+        adUnitId: AdHelper.getRewardedAdUnitId(location),
+        request: const AdRequest(),
+        rewardedAdLoadCallback: RewardedAdLoadCallback(
+          onAdLoaded: (ad) {
+            _rewardedLoading = false;
+            if (!_canLoad) {
+              unawaited(ad.dispose());
+              return;
+            }
+            rewardedAd = ad;
+          },
+          onAdFailedToLoad: (error) {
+            _rewardedLoading = false;
+            debugPrint('Rewarded load failed: $error');
+          },
+        ),
+      ).catchError((Object error) {
+        _rewardedLoading = false;
+        debugPrint('Rewarded request failed: $error');
+      }),
     );
   }
 
   void showRewardedAd({
-    required Function onCloseFunction,
-    required Function onRewardEarned,
-    Function? onAdFailed,
+    required VoidCallback onCloseFunction,
+    required VoidCallback onRewardEarned,
+    VoidCallback? onAdFailed,
   }) {
-    if (Preferences.isPremium) {
-      onCloseFunction();
+    final ad = rewardedAd;
+    if (!_canLoad || _showing || ad == null) {
+      onAdFailed?.call();
+      if (onAdFailed == null) onCloseFunction();
       return;
     }
-    if (rewardedAd != null) {
-      _showAdLoading();
-      onRewardedCloseFunction_ = onCloseFunction;
-      onRewardEarnedFunction_ = onRewardEarned;
-      onRewardedErrorFunction_ = onAdFailed;
-      rewardedAd!.show(
-        onUserEarnedReward: (ad, reward) {
-          onRewardEarnedFunction_?.call();
-        },
-      );
-    } else {
-      onCloseFunction();
+    rewardedAd = null;
+    _showing = true;
+    bool finished = false;
+    void finish({bool failed = false}) {
+      if (finished) return;
+      finished = true;
+      _showing = false;
+      unawaited(ad.dispose());
+      if (failed && onAdFailed != null) {
+        onAdFailed();
+      } else {
+        onCloseFunction();
+      }
+      if (_rewardedLocation != null) loadRewardedAd(_rewardedLocation!);
     }
+
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (_) => finish(),
+      onAdFailedToShowFullScreenContent: (_, error) {
+        debugPrint('Rewarded show failed: $error');
+        finish(failed: true);
+      },
+    );
+    unawaited(
+      ad.show(onUserEarnedReward: (_, reward) => onRewardEarned()).catchError((
+        Object error,
+      ) {
+        debugPrint('Rewarded show request failed: $error');
+        finish(failed: true);
+      }),
+    );
   }
 
-  void cleanRewardedAd() {
-    _isRewardedLoading = false;
-    if (rewardedAd != null) rewardedAd!.dispose();
-    rewardedAd = null;
-    onRewardedCloseFunction_ = null;
-    onRewardEarnedFunction_ = null;
-    onRewardedErrorFunction_ = null;
+  @override
+  void dispose() {
+    _disposed = true;
+    _ads.removeListener(_onAdsChanged);
+    final interstitial = interstitialAd;
+    final rewarded = rewardedAd;
+    if (interstitial != null) unawaited(interstitial.dispose());
+    if (rewarded != null) unawaited(rewarded.dispose());
+    super.dispose();
   }
 }

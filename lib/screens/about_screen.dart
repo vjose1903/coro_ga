@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../helpers/helpers.dart';
 import '../l10n/app_localizations.dart';
+import '../services/mobile_ads_service.dart';
 import '../shared_preferences/preferences.dart';
 import '../themes/app_themes.dart';
 import '../widgets/widgets.dart';
@@ -161,6 +162,7 @@ class _AboutContent extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 20),
                                   _PrivacyPolicyButton(label: l10n.viewFullPrivacyPolicy),
+                                  const _AdPrivacyOptions(),
                                 ],
                               ),
                             ),
@@ -273,6 +275,7 @@ class _AboutContent extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
                     _PrivacyPolicyButton(label: l10n.viewFullPrivacyPolicy),
+                    const _AdPrivacyOptions(),
                   ],
                 ),
               ),
@@ -289,6 +292,25 @@ class _AboutContent extends StatelessWidget {
               const SizedBox(height: 40),
             ],
           ),
+        );
+      },
+    );
+  }
+}
+
+class _AdPrivacyOptions extends StatelessWidget {
+  const _AdPrivacyOptions();
+
+  @override
+  Widget build(BuildContext context) {
+    final ads = MobileAdsService.instance;
+    return ListenableBuilder(
+      listenable: ads,
+      builder: (context, _) {
+        if (!ads.privacyOptionsRequired) return const SizedBox.shrink();
+        return TextButton(
+          onPressed: ads.showPrivacyOptions,
+          child: Text(AppLocalizations.of(context)!.adPrivacyOptions),
         );
       },
     );

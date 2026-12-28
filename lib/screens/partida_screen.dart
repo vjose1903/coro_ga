@@ -146,7 +146,9 @@ class _PartidaScreenState extends State<PartidaScreen>
   }
 
   @override
-  void didPushNext() {}
+  void didPushNext() {
+    if (_showBanner) setState(() => _showBanner = false);
+  }
 
   @override
   void didPopNext() {
@@ -389,16 +391,11 @@ class _Body extends StatelessWidget {
                                   useLandscapeLayout: useLandscapeLayout),
                               SizedBox(height: adSpacing),
                             ],
-                            Visibility(
-                              visible: showBanner,
-                              maintainState: true,
-                              maintainAnimation: true,
-                              maintainSize: true,
-                              child: const GoogleBannerAd(
+                            if (showBanner)
+                              const GoogleBannerAd(
                                 location: AdLocation.partida,
                                 usePadding: false,
                               ),
-                            ),
                           ],
                         ),
                       ),
@@ -439,15 +436,10 @@ class _Body extends StatelessWidget {
                       ),
                       SizedBox(height: adSpacing),
                     ],
-                    Visibility(
-                      visible: showBanner,
-                      maintainState: true,
-                      maintainAnimation: true,
-                      maintainSize: true,
-                      child: const GoogleBannerAd(
+                    if (showBanner)
+                      const GoogleBannerAd(
                         location: AdLocation.partida,
                       ),
-                    ),
                     if (showBanner) SizedBox(height: adSpacing),
                   ])));
   }

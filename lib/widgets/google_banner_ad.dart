@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
@@ -7,302 +8,253 @@ import 'package:provider/provider.dart';
 
 import '../helpers/helpers.dart';
 import '../providers/premium_provider.dart';
+import '../services/mobile_ads_service.dart';
 
 class GoogleBannerAd extends StatefulWidget {
   const GoogleBannerAd({
     required this.location,
-    this.onCloseAd,
     this.usePadding = true,
     super.key,
   });
 
   final AdLocation location;
-  final Function? onCloseAd;
   final bool usePadding;
 
   @override
   State<GoogleBannerAd> createState() => _GoogleBannerAdState();
 }
 
-class _GoogleBannerAdState extends State<GoogleBannerAd> {
-  BannerAd? _bannerAd;
-  AdSize? _adSize;
-  bool _isLoading = false;
-  bool _loadScheduled = false;
-  Timer? _retryTimer;
-  int _retryAttempt = 0;
-  static final Map<AdLocation, int> _locationLoadOwner = <AdLocation, int>{};
-  static final Map<AdLocation, int> _locationRetryAttempt = <AdLocation, int>{};
-  static final Map<AdLocation, DateTime> _locationNextAllowedLoadAt = <AdLocation, DateTime>{};
-  static const double _horizontalPadding = 16;
-  static const double _bannerMinWidth = 320;
-  static const double _bannerHeight = 50;
-  String get _instanceTag => 'GoogleBannerAd#${identityHashCode(this)}(${widget.location.name})';
-  int get _instanceId => identityHashCode(this);
-  bool get _hasActiveLocationOwner => _locationLoadOwner[widget.location] != null;
-  bool get _isLocationOwner => _locationLoadOwner[widget.location] == _instanceId;
+class _GoogleBannerAdState extends State<GoogleBannerAd>
+    with WidgetsBindingObserver {
+  final _ads = MobileAdsService.instance;
+  bool _initializationRequested = false;
 
   @override
   void initState() {
     super.initState();
-    debugPrint('$_instanceTag init');
-    _scheduleBannerLoad();
+    WidgetsBinding.instance.addObserver(this);
   }
 
   @override
-  void didUpdateWidget(covariant GoogleBannerAd oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.location != widget.location) {
-      debugPrint('$_instanceTag location changed ${oldWidget.location.name} -> ${widget.location.name}');
-      _retryTimer?.cancel();
-      _retryTimer = null;
-      _disposeBanner();
-      _isLoading = false;
-      _scheduleBannerLoad();
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && !_ads.ready) {
+      unawaited(_ads.retryIfNeeded());
     }
   }
 
-  Future<void> _loadBanner() async {
-    if (_isLoading || !mounted || _bannerAd != null || _retryTimer != null) {
-      debugPrint(
-        '$_instanceTag load skipped isLoading=$_isLoading mounted=$mounted hasBanner=${_bannerAd != null} hasRetry=${_retryTimer != null}',
-      );
-      return;
+  @override
+  Widget build(BuildContext context) {
+    final premium = context.watch<PremiumProvider>();
+    if (premium.isLoading || premium.isPremium) {
+      _initializationRequested = false;
+      return const SizedBox.shrink();
     }
-    _loadScheduled = false;
-
-    final now = DateTime.now();
-    final nextAllowedLoadAt = _locationNextAllowedLoadAt[widget.location];
-    if (nextAllowedLoadAt != null && nextAllowedLoadAt.isAfter(now)) {
-      final wait = nextAllowedLoadAt.difference(now);
-      debugPrint('$_instanceTag global cooldown active wait=${wait.inMilliseconds}ms');
-      _scheduleRetry(delayOverride: wait, incrementGlobalAttempt: false);
-      return;
+    if (!_initializationRequested) {
+      _initializationRequested = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !context.read<PremiumProvider>().isPremium) {
+          unawaited(_ads.initialize());
+        }
+      });
     }
-
-    if (_hasActiveLocationOwner && !_isLocationOwner) {
-      debugPrint('$_instanceTag load skipped because another instance owns loading for ${widget.location.name}');
-      _scheduleRetry(delayOverride: const Duration(seconds: 1), incrementGlobalAttempt: false);
-      return;
-    }
-
-    final availableWidth = _availableBannerWidth(context);
-    if (availableWidth < _bannerMinWidth) {
-      debugPrint(
-        '$_instanceTag width skipped availableWidth=$availableWidth < $_bannerMinWidth',
-      );
-      return;
-    }
-
-    _isLoading = true;
-    _locationLoadOwner[widget.location] = _instanceId;
-
-    final adUnitId = AdHelper.getBannerAdUnitId(widget.location);
-    debugPrint('$_instanceTag load start unitId=$adUnitId');
-    if (adUnitId.isEmpty) {
-      debugPrint('BannerAd load aborted: empty adUnitId for location=${widget.location}');
-      _isLoading = false;
-      _releaseLocationOwnerIfNeeded();
-      return;
-    }
-
-    // Use a fixed size banner to avoid rotation/layout width mismatches.
-    const AdSize chosenSize = AdSize.banner;
-    _adSize = chosenSize;
-
-    _disposeBanner();
-
-    final ad = BannerAd(
-      adUnitId: adUnitId,
-      request: const AdRequest(),
-      size: chosenSize,
-      listener: BannerAdListener(
-        onAdLoaded: (ad) {
-          _releaseLocationOwnerIfNeeded();
-          if (!mounted) {
-            ad.dispose();
-            return;
-          }
-          setState(() {
-            _bannerAd = ad as BannerAd;
-            _retryAttempt = 0;
-          });
-          _locationRetryAttempt[widget.location] = 0;
-          _locationNextAllowedLoadAt.remove(widget.location);
-          _retryTimer?.cancel();
-          _isLoading = false;
-
-          debugPrint('   ');
-          debugPrint('   ');
-          debugPrint('   ');
-          debugPrint('   ');
-          debugPrint('Loaded');
-          debugPrint('   ');
-          debugPrint('   ');
-          debugPrint('$_instanceTag loaded unitId=$adUnitId size=${_bannerAd?.size}');
-
-          final info = (ad as BannerAd).responseInfo;
-          debugPrint('Winner adapter: ${info?.mediationAdapterClassName}');
-          debugPrint('ResponseInfo: $info');
-          debugPrint('   ');
-          debugPrint('   ');
-          debugPrint('   ');
-          debugPrint('   ');
-        },
-        onAdFailedToLoad: (ad, error) {
-          ad.dispose();
-          _releaseLocationOwnerIfNeeded();
-          if (!mounted) return;
-          _isLoading = false;
-          debugPrint(
-            '$_instanceTag failed unitId=$adUnitId code=${error.code} message=${error.message} domain=${error.domain}',
-          );
-          FirebaseCrashlytics.instance.log(
-            '$_instanceTag failed unitId=$adUnitId code=${error.code} message=${error.message} domain=${error.domain}',
-          );
-          FirebaseCrashlytics.instance.recordError(
-            error,
-            StackTrace.current,
-            reason: 'BannerAd failed to load',
-            information: [
-              'location=${widget.location}',
-              'unitId=$adUnitId',
-              'code=${error.code}',
-              'message=${error.message}',
-              'domain=${error.domain}',
-            ],
-          );
-          _scheduleRetry(incrementGlobalAttempt: true);
-        },
-      ),
+    return ListenableBuilder(
+      listenable: _ads,
+      builder: (context, _) {
+        if (!_ads.ready) return const SizedBox.shrink();
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: widget.usePadding ? 16 : 0),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              if (!constraints.hasBoundedWidth || constraints.maxWidth < 200) {
+                return const SizedBox.shrink();
+              }
+              final width = constraints.maxWidth.floor();
+              final orientation = MediaQuery.orientationOf(context);
+              return _BannerSlot(
+                key: ValueKey((widget.location, width, orientation)),
+                location: widget.location,
+                width: width,
+                orientation: orientation,
+              );
+            },
+          ),
+        );
+      },
     );
-    unawaited(ad.load());
   }
 
-  void _scheduleBannerLoad() {
-    if (_loadScheduled || !mounted || _retryTimer != null) {
-      debugPrint(
-        '$_instanceTag schedule skipped loadScheduled=$_loadScheduled mounted=$mounted hasRetry=${_retryTimer != null}',
-      );
-      return;
-    }
-    debugPrint('$_instanceTag schedule load');
-    _loadScheduled = true;
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+}
+
+class _BannerSlot extends StatefulWidget {
+  const _BannerSlot({
+    required this.location,
+    required this.width,
+    required this.orientation,
+    super.key,
+  });
+
+  final AdLocation location;
+  final int width;
+  final Orientation orientation;
+
+  @override
+  State<_BannerSlot> createState() => _BannerSlotState();
+}
+
+class _BannerSlotState extends State<_BannerSlot> with WidgetsBindingObserver {
+  BannerAd? _ad;
+  AdSize? _size;
+  Timer? _retry;
+  int _failures = 0;
+  bool _loading = false;
+  bool _loaded = false;
+  bool _foreground = true;
+  final _random = Random();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_load());
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached ||
+        state == AppLifecycleState.hidden) {
+      _foreground = false;
+      _retry?.cancel();
+      _retry = null;
+    } else if (state == AppLifecycleState.resumed) {
+      final wasBackground = !_foreground;
+      _foreground = true;
+      if (wasBackground && !_loaded && !_loading) unawaited(_load());
+    }
+  }
+
+  Future<void> _load() async {
+    if (!mounted ||
+        !_foreground ||
+        _loading ||
+        _ad != null ||
+        !MobileAdsService.instance.ready)
+      return;
+    _loading = true;
+    try {
+      final size =
+          await AdSize.getLargeAnchoredAdaptiveBannerAdSizeWithOrientation(
+            widget.orientation,
+            widget.width,
+          );
       if (!mounted) return;
-      _loadBanner();
+      if (!_foreground || !MobileAdsService.instance.ready) {
+        _loading = false;
+        return;
+      }
+      if (size == null) {
+        _loading = false;
+        _scheduleRetry();
+        return;
+      }
+      _size = size;
+      final unitId = AdHelper.getBannerAdUnitId(widget.location);
+      final ad = BannerAd(
+        adUnitId: unitId,
+        size: size,
+        request: const AdRequest(),
+        listener: BannerAdListener(
+          onAdLoaded: (ad) {
+            if (!mounted || !identical(_ad, ad)) return;
+            setState(() {
+              _loading = false;
+              _loaded = true;
+              _failures = 0;
+            });
+          },
+          onAdFailedToLoad: (ad, error) {
+            if (!mounted || !identical(_ad, ad)) return;
+            _ad = null;
+            unawaited(ad.dispose());
+            setState(() {
+              _loading = false;
+              _loaded = false;
+            });
+            final detail =
+                'Banner ${widget.location.name}: '
+                'width=${widget.width} domain=${error.domain} '
+                'code=${error.code} message=${error.message} '
+                'responseId=${error.responseInfo?.responseId}';
+            debugPrint(detail);
+            unawaited(FirebaseCrashlytics.instance.log(detail));
+            _scheduleRetry();
+          },
+          onAdImpression: (_) {
+            debugPrint('Banner impression: ${widget.location.name}');
+          },
+        ),
+      );
+      _ad = ad;
+      await ad.load();
+    } catch (error) {
+      if (!mounted) return;
+      debugPrint('Banner request failed: $error');
+      final ad = _ad;
+      _ad = null;
+      if (ad != null) unawaited(ad.dispose());
+      setState(() {
+        _loading = false;
+        _loaded = false;
+      });
+      _scheduleRetry();
+    }
+  }
+
+  void _scheduleRetry() {
+    if (!mounted || !_foreground || _retry != null) return;
+    // Back off on no fill and network failures; cap the delay at five minutes.
+    final seconds = min(300, 30 * (1 << min(_failures, 4)));
+    _failures++;
+    final delay = Duration(
+      seconds: seconds,
+      milliseconds: _random.nextInt(1000),
+    );
+    _retry = Timer(delay, () {
+      _retry = null;
+      if (mounted) unawaited(_load());
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // Usamos watch para reconstruir cuando cambie el estado premium
-    final premiumProvider = context.watch<PremiumProvider>();
-    final isPremium = premiumProvider.isPremium;
-
-    if (isPremium) {
-      if (_bannerAd != null || _isLoading) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            _retryTimer?.cancel();
-            _retryTimer = null;
-            _disposeBanner();
-            _isLoading = false;
-            setState(() {});
-          }
-        });
-      }
+    if (!_loaded || _ad == null || _size == null) {
       return const SizedBox.shrink();
     }
-
-    if (_bannerAd == null && !_isLoading && _retryTimer == null) {
-      _scheduleBannerLoad();
-    }
-
-    final availableWidth = _availableBannerWidth(context);
-    if (availableWidth < _bannerMinWidth) {
-      if (_bannerAd != null || _isLoading) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          _retryTimer?.cancel();
-          _disposeBanner();
-          _isLoading = false;
-          setState(() {});
-        });
-      }
-      return const SizedBox.shrink();
-    }
-
-    final double width = _bannerAd?.size.width.toDouble() ?? _adSize?.width.toDouble() ?? _bannerMinWidth;
-    final double height = _bannerAd?.size.height.toDouble() ?? _adSize?.height.toDouble() ?? _bannerHeight;
-
-    final banner = Container(
-      width: width,
-      alignment: Alignment.topCenter,
-      child: _bannerAd == null ? SizedBox(width: width, height: height) : SizedBox(width: width, height: height, child: AdWidget(ad: _bannerAd!)),
+    return Center(
+      child: SizedBox(
+        width: _size!.width.toDouble(),
+        height: _size!.height.toDouble(),
+        child: AdWidget(ad: _ad!),
+      ),
     );
-
-    if (!widget.usePadding) return banner;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
-      child: banner,
-    );
-  }
-
-  double _availableBannerWidth(BuildContext context) {
-    final mediaWidth = MediaQuery.of(context).size.width;
-    final horizontalInsets = widget.usePadding ? _horizontalPadding * 2 : 0;
-    final available = mediaWidth - horizontalInsets;
-    return available > 0 ? available : 0;
-  }
-
-  void _disposeBanner() {
-    if (_bannerAd != null) {
-      _bannerAd!.dispose();
-      _bannerAd = null;
-    }
-  }
-
-  void _releaseLocationOwnerIfNeeded() {
-    if (_isLocationOwner) {
-      _locationLoadOwner.remove(widget.location);
-    }
-  }
-
-  void _scheduleRetry({required bool incrementGlobalAttempt, Duration? delayOverride}) {
-    if (!mounted) return;
-    _retryTimer?.cancel();
-    int globalAttempt = _locationRetryAttempt[widget.location] ?? 0;
-    if (incrementGlobalAttempt) {
-      globalAttempt += 1;
-      _locationRetryAttempt[widget.location] = globalAttempt;
-    }
-    _retryAttempt = globalAttempt;
-
-    final attemptForDelay = globalAttempt <= 0 ? 1 : globalAttempt;
-    final delay = delayOverride ?? Duration(seconds: 10 + ((attemptForDelay - 1) * 5));
-    final normalizedDelay = delay < const Duration(milliseconds: 300) ? const Duration(milliseconds: 300) : delay;
-    _locationNextAllowedLoadAt[widget.location] = DateTime.now().add(normalizedDelay);
-
-    debugPrint(
-      '$_instanceTag retry scheduled attempt=$_retryAttempt in=${normalizedDelay.inMilliseconds}ms increment=$incrementGlobalAttempt',
-    );
-    _retryTimer = Timer(normalizedDelay, () {
-      _retryTimer = null;
-      if (!mounted) return;
-      debugPrint('$_instanceTag retry fired');
-      _loadBanner();
-    });
   }
 
   @override
   void dispose() {
-    debugPrint('$_instanceTag dispose');
-    _retryTimer?.cancel();
-    _releaseLocationOwnerIfNeeded();
-    _disposeBanner();
-    _isLoading = false;
+    WidgetsBinding.instance.removeObserver(this);
+    _retry?.cancel();
+    final ad = _ad;
+    _ad = null;
+    if (ad != null) unawaited(ad.dispose());
     super.dispose();
   }
 }

@@ -237,20 +237,16 @@ class _Body extends StatelessWidget {
           ),
         ),
         // Banner de anuncios
-        const SizedBox(height: 10),
-        Visibility(
-          visible: showBanner,
-          maintainState: true,
-          maintainAnimation: true,
-          maintainSize: true,
-          child: Padding(
+        if (showBanner) ...[
+          const SizedBox(height: 10),
+          Padding(
             padding: ResponsiveApp.only(bottom: 16),
             child: const GoogleBannerAd(
               key: ValueKey('home_banner'),
               location: AdLocation.home,
             ),
           ),
-        ),
+        ],
       ],
     );
     return SafeArea(
