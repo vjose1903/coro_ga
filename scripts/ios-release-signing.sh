@@ -22,6 +22,17 @@ security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password"
 security list-keychains -d user -s "$keychain"
 
 security cms -D -i "$profile" > "$profile_plist"
+python3 - "$profile_plist" <<'PY'
+import plistlib
+import sys
+
+with open(sys.argv[1], "rb") as file:
+    profile = plistlib.load(file)
+if profile.get("IsXcodeManaged") or profile.get("IsXCodeManaged"):
+    sys.exit("::error::IOS_PROFILE_BASE64 debe contener un perfil App Store creado manualmente en Apple Developer.")
+if profile.get("ProvisionedDevices") or profile.get("ProvisionsAllDevices") or profile.get("Entitlements", {}).get("get-task-allow"):
+    sys.exit("::error::IOS_PROFILE_BASE64 debe ser un perfil de distribución App Store.")
+PY
 profile_id=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$profile_plist")
 team_id=$(/usr/libexec/PlistBuddy -c 'Print :TeamIdentifier:0' "$profile_plist")
 app_identifier=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$profile_plist")
