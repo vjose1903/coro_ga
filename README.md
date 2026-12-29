@@ -20,14 +20,49 @@ En el repositorio de GitHub, abre **Settings → Secrets and variables → Actio
 | `ANDROID_STORE_PASSWORD` | Contraseña del keystore |
 | `ANDROID_KEY_ALIAS` | Alias de la clave |
 | `ANDROID_KEY_PASSWORD` | Contraseña de la clave |
-| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | JSON de la cuenta de servicio autorizada en Google Play |
 | `IOS_CERTIFICATE_BASE64` | Certificado Apple Distribution exportado como P12 con su clave privada, en Base64 |
 | `IOS_CERTIFICATE_PASSWORD` | Contraseña del P12 |
 | `IOS_PROFILE_BASE64` | Perfil de distribución App Store para `com.inSpot.corogames`, en Base64 |
 | `ASC_KEY_ID`, `ASC_ISSUER_ID` | ID y emisor de una clave de equipo de App Store Connect |
 | `ASC_KEY_BASE64` | Archivo privado `.p8` de esa clave, en Base64 |
 
-En Google Play Console, habilita Google Play Android Developer API en el proyecto de Google Cloud de la cuenta de servicio y concede a esa cuenta acceso a **Coro Games** y permiso para publicar en producción. Usa la clave de subida que ya registraste en Play.
+Para Google Play se usa Workload Identity Federation (OIDC), sin clave JSON. Configura la identidad como se indica abajo. Usa la clave de subida que ya registraste en Play.
+
+### Google Play sin claves JSON
+
+1. En Google Cloud, crea o reutiliza la cuenta de servicio de Coro Games. En **Play Console → Usuarios y permisos**, dale acceso solo a Coro Games y permiso para publicar en producción.
+2. En la terminal, define estos valores con los datos reales. `REPO_ID` es el ID numérico del repositorio de GitHub (`gh api repos/OWNER/REPO --jq .id`).
+
+```bash
+PROJECT_ID="ID_DEL_PROYECTO_GOOGLE"
+SA="CORREO_DE_LA_CUENTA_DE_SERVICIO"
+REPO_ID="ID_NUMERICO_DEL_REPOSITORIO"
+POOL="github-coro-games"
+PROVIDER="github"
+PROJECT_NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')
+
+gcloud services enable iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com androidpublisher.googleapis.com --project="$PROJECT_ID"
+gcloud iam workload-identity-pools create "$POOL" --project="$PROJECT_ID" --location=global --display-name="GitHub Coro Games"
+gcloud iam workload-identity-pools providers create-oidc "$PROVIDER" \
+  --project="$PROJECT_ID" --location=global --workload-identity-pool="$POOL" \
+  --issuer-uri="https://token.actions.githubusercontent.com" \
+  --attribute-mapping="google.subject=assertion.sub,attribute.repository_id=assertion.repository_id" \
+  --attribute-condition="assertion.repository_id == '$REPO_ID' && assertion.ref.startsWith('refs/tags/')"
+gcloud iam service-accounts add-iam-policy-binding "$SA" --project="$PROJECT_ID" \
+  --role=roles/iam.workloadIdentityUser \
+  --member="principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/$POOL/attribute.repository_id/$REPO_ID"
+```
+
+3. En el repositorio de GitHub, abre **Settings → Secrets and variables → Actions → Variables**. Crea estas dos **variables**:
+
+   - `GOOGLE_WORKLOAD_IDENTITY_PROVIDER`: `projects/NUMERO_PROYECTO/locations/global/workloadIdentityPools/github-coro-games/providers/github`.
+   - `GOOGLE_PLAY_SERVICE_ACCOUNT`: correo de la cuenta de servicio (`SA`).
+
+Protege los tags de release con reglas de GitHub. La condición del proveedor admite únicamente tags del repositorio indicado. No necesitas `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`; si ya creaste una clave JSON, revócala en Google Cloud cuando confirmes que la publicación funciona con OIDC.
+
+Guía: [Workload Identity Federation con GitHub Actions](https://github.com/google-github-actions/auth#setting-up-workload-identity-federation).
+
+### Configuración de Apple
 
 En Apple Developer, crea o recupera un certificado **Apple Distribution** con su clave privada y un perfil **App Store** asociado al identificador `com.inSpot.corogames` y al mismo equipo. Exporta el certificado y su clave desde Acceso a Llaveros a un P12 protegido por contraseña. En App Store Connect → **Users and Access → Integrations**, crea una clave de equipo con permiso para cargar builds y descarga su `.p8`. Guarda estos archivos en un lugar seguro fuera del repositorio.
 
@@ -47,7 +82,6 @@ base64 -i /ruta/AuthKey_KEYID.p8 | tr -d '\n' | gh secret set ASC_KEY_BASE64
 gh secret set ANDROID_STORE_PASSWORD
 gh secret set ANDROID_KEY_ALIAS
 gh secret set ANDROID_KEY_PASSWORD
-gh secret set GOOGLE_PLAY_SERVICE_ACCOUNT_JSON < /ruta/service-account.json
 gh secret set IOS_CERTIFICATE_PASSWORD
 gh secret set ASC_KEY_ID
 gh secret set ASC_ISSUER_ID
